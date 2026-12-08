@@ -57,6 +57,7 @@ export function ShortfallPlanner({ seed, missing, onBack, themeControl }: {
         <div className="shortfall-title"><h2 id={title} tabIndex={-1}>Retirement Shortfall Planner</h2>
           <HelpTip label="About the Retirement Shortfall Planner">Estimate a monthly amount to save or invest until retirement. This does not change your checkup.</HelpTip>
         </div>
+        {!estimate && <div className="shortfall-art shortfall-art--paths" aria-hidden="true" />}
         <fieldset><legend>1. Your goal</legend><div className="shortfall-fields">
           <label>Current age<input type="number" min="18" max="100" step="1" required value={age || ""} onChange={e => setAge(Number(e.target.value))} /></label>
           <label>Retirement age<input type="number" min="19" max="105" step="1" required value={retirementAge || ""} onChange={e => setRetirementAge(Number(e.target.value))} /></label>
@@ -80,8 +81,18 @@ export function ShortfallPlanner({ seed, missing, onBack, themeControl }: {
         <button className="primary-action" type="submit">Calculate monthly contribution <ArrowRight size={18} /></button>
       </form>
       {estimate && <section className="contribution-simulator shortfall-result">
-        <h2 ref={resultHeading} tabIndex={-1}>3. Compare monthly contributions</h2>
-        <p>{includePayout ? "Includes your entered CPF LIFE payout." : "CPF LIFE not included."} This estimates the full contribution starting from today, not an amount on top of an existing savings plan.</p>
+        <header>
+          <h2 ref={resultHeading} tabIndex={-1}>3. Compare monthly contributions</h2>
+          <p className="mix-payout">{includePayout ? "Includes your entered CPF LIFE payout." : "CPF LIFE not included."}</p>
+        </header>
+        {includePayout && estimate.customIncomeStreams[0]?.startAge > estimate.retirementAge && <section className="shortfall-bridge" aria-label="Gap before CPF LIFE">
+          <div className="shortfall-art shortfall-art--bridge" aria-hidden="true" />
+          <div className="cpf-bridge">
+            <div><strong>Age {estimate.retirementAge}</strong><span>Retirement starts</span></div>
+            <span className="cpf-bridge__gap">{estimate.customIncomeStreams[0].startAge - estimate.retirementAge} years before CPF LIFE</span>
+            <div><strong>Age {estimate.customIncomeStreams[0].startAge}</strong><span>CPF LIFE starts</span></div>
+          </div>
+        </section>}
         <MixPreview inputs={estimate} />
       </section>}
     </div>

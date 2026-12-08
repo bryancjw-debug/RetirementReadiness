@@ -871,7 +871,7 @@ export function accrueLockedSaInterest(cpf: CpfState, saInterest: number) {
   }
 }
 
-export function projectRetirement(rawInputs: RetirementInputs, scenario?: SpendingScenario): RetirementProjection {
+export function projectRetirement(rawInputs: RetirementInputs, scenario?: SpendingScenario, options?: { startAtRetirement?: boolean }): RetirementProjection {
   const inputs = sanitizeInputs(rawInputs);
   const rows: RetirementYear[] = [];
   let cashBalance = inputs.currentCashSavings;
@@ -880,7 +880,8 @@ export function projectRetirement(rawInputs: RetirementInputs, scenario?: Spendi
   let srsWithdrawalBase = 0;
   const cpf = createInitialCpfState(inputs);
 
-  for (let age = inputs.currentAge; age <= inputs.endAge; age += 1) {
+  // A retirement-only run treats supplied balances as opening balances but keeps today's inflation basis.
+  for (let age = options?.startAtRetirement ? inputs.retirementAge : inputs.currentAge; age <= inputs.endAge; age += 1) {
     const phase: RetirementYear["phase"] = age < inputs.retirementAge ? "build-up" : "retirement";
     formRaIfNeeded(inputs, cpf, age);
     startCpfLifeIfNeeded(inputs, cpf, age);
