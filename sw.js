@@ -1,6 +1,6 @@
-const CACHE = "retirementreadiness-shell-b76411684963";
+const CACHE = "retirementreadiness-shell-16b3f977ab62";
 const PREFIX = "retirementreadiness-shell-";
-const SHELL = ["./assets/charts-EJ_F0YH-.js","./assets/excelExport-DlDNbwHQ.js","./assets/index-4xucrUzZ.js","./assets/index-DToe92H2.css","./assets/singapore-retirement-lifestyle-hero-DeLDF0JQ.jpg","./assets/singapore-retirement-night-wiX2RRtY.webp","./assets/singapore-waterfront-maltipoos-04O35OrO.webp","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest","./pwa.css","./pwa.js"];
+const SHELL = ["./assets/charts-B3rponxi.js","./assets/excelExport-C2k17bfz.js","./assets/index-CV_jEELT.js","./assets/index-ClpxPTYM.css","./assets/shortfall-bridge-day-DwSLc6DI.webp","./assets/shortfall-bridge-night-Tt2RNJZ5.webp","./assets/shortfall-paths-day-CXgz0ZR9.webp","./assets/shortfall-paths-night-C6YNv_WX.webp","./assets/singapore-retirement-lifestyle-hero-DeLDF0JQ.jpg","./assets/singapore-retirement-night-wiX2RRtY.webp","./assets/singapore-waterfront-maltipoos-04O35OrO.webp","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest","./pwa.css","./pwa.js"];
 const allowed = new Set(SHELL.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL.map(path => new Request(new URL(path, self.registration.scope).href, { cache: "reload" }))))));
 self.addEventListener("activate", event => event.waitUntil((async () => {
