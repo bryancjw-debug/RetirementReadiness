@@ -120,18 +120,18 @@ export function CouplePlanner({ onExit }: { onExit: () => void }) {
 
   return (
     <section className="couple-results results-section" aria-label="Household retirement results">
-      <RateAssumptions value={plan} readiness={projection.summary.readinessPercent} onChange={patch => setPlan(current => ({ ...current, ...patch }))} monthlyContribution={plan.people.reduce((sum, person) => sum + person.inputs.investmentContribution, 0)} />
+
+      <div className="results-header">
+        <div><p className="eyebrow">Your household retirement picture</p><h2>{resultHeadline}</h2><p>The model funds {formatCurrency(projection.summary.totalFundedRetirementNeed)} of an estimated {formatCurrency(projection.summary.totalRetirementNeed)} household retirement spending need.</p><p className="result-subline">One household target: <strong>{formatCurrency(plan.retirementSpendingAnnual / 12)} per month today</strong> · <strong>{formatCurrency(startRow.householdSpending / 12)} per month when spending begins</strong></p><div className="results-action-row"><button className="results-edit-action" type="button" onClick={() => { setMode("edit"); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil size={17} /> Edit household assumptions</button><button className="secondary-action" type="button" onClick={onExit}><RotateCcw size={17} /> Start over</button></div></div>
+        <div className="results-header__badge">{projection.summary.status === "ready" ? <BadgeCheck size={28} /> : <CircleAlert size={28} />}<strong>{formatPercent(projection.summary.readinessPercent)}</strong></div>
+      </div>
+      <RateAssumptions compact value={plan} readiness={projection.summary.readinessPercent} onChange={patch => setPlan(current => ({ ...current, ...patch }))} monthlyContribution={plan.people.reduce((sum, person) => sum + person.inputs.investmentContribution, 0)} />
       <ExcelDownload household={plan} householdProjection={projection} />
       <div className="summary-strip household-summary-strip">
         <div><span>Household spending begins</span><strong>{projection.summary.retirementStartYear}</strong></div>
         <div><span>{plan.people[0].label}</span><strong>Retires at {plan.people[0].inputs.retirementAge}</strong></div>
         <div><span>{plan.people[1].label}</span><strong>Retires at {plan.people[1].inputs.retirementAge}</strong></div>
         <div><span>CPF / SRS</span><strong>Calculated individually</strong></div>
-      </div>
-
-      <div className="results-header">
-        <div><p className="eyebrow">Your household retirement picture</p><h2>{resultHeadline}</h2><p>The model funds {formatCurrency(projection.summary.totalFundedRetirementNeed)} of an estimated {formatCurrency(projection.summary.totalRetirementNeed)} household retirement spending need.</p><p className="result-subline">One household target: <strong>{formatCurrency(plan.retirementSpendingAnnual / 12)} per month today</strong> · <strong>{formatCurrency(startRow.householdSpending / 12)} per month when spending begins</strong></p><div className="results-action-row"><button className="results-edit-action" type="button" onClick={() => { setMode("edit"); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil size={17} /> Edit household assumptions</button><button className="secondary-action" type="button" onClick={onExit}><RotateCcw size={17} /> Start over</button></div></div>
-        <div className="results-header__badge">{projection.summary.status === "ready" ? <BadgeCheck size={28} /> : <CircleAlert size={28} />}<strong>{formatPercent(projection.summary.readinessPercent)}</strong></div>
       </div>
 
       <section className="chart-view-panel" aria-labelledby="chart-view-heading">

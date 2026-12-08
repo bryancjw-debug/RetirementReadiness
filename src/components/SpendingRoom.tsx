@@ -52,13 +52,13 @@ export function SpendingRoom({ plan, incomplete = false }: { plan: RoomPlan; inc
         <button type="button" aria-pressed={before} onClick={() => setView("before")}>Before retirement</button>
       </div>
       {!useful ? <p>No planned monthly cash or investment contributions to reduce.</p> : result && <>
-        <div className="spending-room__figures" aria-live="polite">
+        {result.cautious.baselinePasses ? <div className="spending-room__figures" aria-live="polite">
           <div><span>{before ? "Monthly savings you could redirect" : "Extra monthly retirement spending"}</span>
             <strong>{result.cautious.atLimit ? "At least " : ""}{monthly(result.cautious.amount)}</strong><small>Cautious scenario · today's SGD</small></div>
           <div><span>Base-case comparison</span><strong>{result.base.atLimit ? "At least " : ""}{monthly(result.base.amount)}</strong>
             <small>{result.base.baselinePasses ? "Same reserve, unchanged assumptions" : "Entered plan does not pass the reserve or funding check"}</small></div>
-        </div>
-        {!result.cautious.baselinePasses ? <p>Your base retirement budget is funded, but there is no extra room under this cautious scenario and reserve.</p>
+        </div> : <p role="status"><strong>Your budget is funded, but there is no extra room in the cautious scenario.</strong> {result.base.baselinePasses ? `The base case estimates ${result.base.atLimit ? "at least " : ""}${monthly(result.base.amount)} of room with the same reserve.` : "The base case also does not leave enough to maintain this reserve."}</p>}
+        {!result.cautious.baselinePasses ? null
           : !result.cautious.amount ? <p>Less than $10/month of additional room in this scenario.</p>
           : !before ? <p>Current budget: <strong>{monthly(facts.budget)}</strong> · With cautious headroom: <strong>{monthly(facts.budget + result.cautious.amount)}</strong> in today's dollars.</p> : null}
         {before ? <p>This reduces planned cash savings and ordinary investments proportionally until retirement, including their future increases. CPF and SRS contributions stay unchanged. It does not estimate spare salary or day-to-day affordability.</p> : null}

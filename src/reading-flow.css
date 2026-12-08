@@ -1,0 +1,70 @@
+:root {
+  --rr-heading: Georgia, Cambria, serif;
+}
+
+html body :is(.onboarding-welcome h2, .quiz-step h2, .results-header h2) {
+  font-family: var(--rr-heading);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+
+.onboarding-welcome h2 { max-width: 15ch; font-size: 58px; }
+.quiz-step h2 { max-width: 33ch; }
+.results-header h2 { font-size: 36px; }
+.results-section, .quiz-slider-block, .contribution-simulator { font-variant-numeric: tabular-nums; }
+html body :is(.quiz-step, .results-header, .contribution-simulator) .eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.quiz-choice :is(small, p), .resource-choice :is(small, p) { font-size: 14px; }
+.quiz-required-note { margin: 0; color: var(--text); }
+
+html body .rate-assumptions--compact {
+  background: var(--surface);
+  color: var(--text);
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.rate-assumptions--compact header .eyebrow { display: none; }
+.rate-assumptions--compact .rate-summary > div { gap: 3px; }
+.rate-assumptions--compact .rate-summary strong { font-size: 1.125rem; }
+.rate-assumptions--compact .rates-editor summary, .funding-key summary { min-height: 44px; align-content: center; }
+html body .funding-chart-frame__inner { min-width: 0; width: 100%; }
+.funding-key { margin-block: 0 4px; }
+.funding-key summary, .contribution-simulator summary { cursor: pointer; }
+.contribution-simulator {
+  margin-block: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.contribution-simulator summary { min-height: 44px; align-content: center; font-weight: 700; }
+.contribution-simulator p { max-width: 70ch; }
+.mix-slider { display: grid; gap: 4px; max-width: 42rem; margin-top: 12px; }
+.mix-slider input { width: 100%; min-height: 44px; accent-color: var(--primary); }
+.mix-split { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; max-width: 42rem; margin-bottom: 12px; }
+.mix-presets { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; max-width: 28rem; margin-bottom: 12px; }
+.mix-presets button { min-width: 0; min-height: 44px; padding: 6px; font-size: 14px; }
+.mix-presets button[aria-pressed="true"] { outline: 2px solid var(--primary); outline-offset: -2px; }
+.mix-estimate strong { font-size: 1.65rem; }
+.cpf-bridge { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap: 8px; align-items: center; padding-block: 12px; border-block: 1px solid var(--line); }
+.cpf-bridge div { display: grid; gap: 3px; }
+.cpf-bridge div:last-child { text-align: right; }
+.cpf-bridge__gap { font-size: 14px; text-align: center; padding: 6px 2px; border-block-end: 2px dashed var(--primary); }
+
+@media (max-width: 720px) {
+  html body .section-menu:not([open]) > summary { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html body .section-menu:not([open]) > summary:focus-visible { position: static; width: auto; height: auto; clip-path: none; }
+  html body .onboarding-welcome h2 { font-size: 37px; max-width: 14ch; }
+  html body .results-header h2 { font-size: 29px; }
+  .rate-assumptions--compact .rate-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-choice, .resource-choice { transition: background-color 160ms ease, border-color 160ms ease; }
+}

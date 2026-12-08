@@ -1,5 +1,7 @@
 # RetirementReadiness
 
+- Default for optional UI help: use a small help tooltip instead of a subtitle, with italic text on hover, keyboard focus, or tap. Keep essential instructions and errors visible.
+
 ## Minimal Workspace and PWA (18 October 2026)
 
 - Use flat system-font surfaces, thin borders, restrained 6-8px corners and no raised-card shadows or hover lifts. Keep Ink & Cobalt/category colours, financial logic and the approved step transition. `src/workspace.css` owns layout/presentation overrides; `src/theme.css` remains the palette source.

@@ -24,18 +24,18 @@ const rateFields = [
   ["retirementSpendingInflationRate", "Inflation", "Annual increase in spending", 2.5]
 ] as const;
 
-export function RateAssumptions({ value, onChange, incomeActive = true, monthlyContribution = 0, readiness }: {
-  value: RateValues; onChange: (patch: Partial<RateValues>) => void; incomeActive?: boolean; monthlyContribution?: number; readiness?: number;
+export function RateAssumptions({ value, onChange, incomeActive = true, monthlyContribution = 0, readiness, compact = false }: {
+  value: RateValues; onChange: (patch: Partial<RateValues>) => void; incomeActive?: boolean; monthlyContribution?: number; readiness?: number; compact?: boolean;
 }) {
   const [previousReadiness, setPreviousReadiness] = useState<number | null>(null);
   function apply(patch: Partial<RateValues>) { if (readiness !== undefined) setPreviousReadiness(readiness); onChange(patch); }
-  return <section className="rate-assumptions" aria-label="Rates used in your projection">
+  return <section className={compact ? "rate-assumptions rate-assumptions--compact" : "rate-assumptions"} aria-label="Rates used in your projection">
     <header><div><span className="eyebrow">Your planning rates</span><h3>Rates used in your projection</h3></div><SlidersHorizontal size={22} aria-hidden="true" /></header>
     <div className="rate-summary">{rateFields.map(([key, label, note, baseline]) => <div key={key}>
       <span>{label}</span><strong>{key === "passiveIncomeYieldRate" && !incomeActive ? "Not used" : `${value[key].toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}%`}</strong>
-      <small>{key === "passiveIncomeYieldRate" && !incomeActive ? "Capital growth and drawdown selected" : `${note} · ${value[key] === baseline ? "Default" : "Custom"}`}</small>
+      {!compact && <small>{key === "passiveIncomeYieldRate" && !incomeActive ? "Capital growth and drawdown selected" : `${note} · ${value[key] === baseline ? "Default" : "Custom"}`}</small>}
     </div>)}</div>
-    <p>Annual assumptions. The investment return applies to your existing portfolio and {formatCurrency(monthlyContribution)} monthly investment contributions.</p>
+    {!compact && <p>Annual assumptions. The investment return applies to your existing portfolio and {formatCurrency(monthlyContribution)} monthly investment contributions.</p>}
     <details className="rates-editor"><summary><SlidersHorizontal size={17} /> Adjust rates or estimate from my investment mix <ChevronDown size={17} /></summary>
       <div className="rates-fields">{rateFields.map(([key, label, note, baseline]) => <label key={key}>{label} (% p.a.)
         <RateInput min={key === "retirementReturnRate" || key === "preRetirementInvestmentReturnRate" ? -99 : 0} max={key === "retirementSpendingInflationRate" ? 20 : 100} value={value[key]} disabled={key === "passiveIncomeYieldRate" && !incomeActive}

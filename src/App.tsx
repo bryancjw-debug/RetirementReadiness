@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SpendingRoom } from "./components/SpendingRoom";
+import { ShortfallPlanner } from "./components/ShortfallPlanner";
 import "./rates.css";
 import {
   Area,
@@ -392,6 +393,24 @@ function createOneTimeEvent(inputs: RetirementInputs): OneTimeFinancialEvent {
 
 export default function App() {
   const [showHome, setShowHome] = useState(false);
+  const [shortfallMode, setShortfallMode] = useState<"quick" | "from-results" | null>(null);
+  const shortfallReturn = useRef<{ scroll: number; focus: HTMLElement | null }>({ scroll: 0, focus: null });
+  function openShortfall(mode: "quick" | "from-results") {
+    shortfallReturn.current = { scroll: window.scrollY, focus: document.activeElement as HTMLElement | null };
+    setShortfallMode(mode);
+  }
+  function closeShortfall() {
+    setShortfallMode(null);
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: shortfallReturn.current.scroll, behavior: "instant" });
+      shortfallReturn.current.focus?.focus({ preventScroll: true });
+    });
+  }
+  useEffect(() => {
+    if (!shortfallMode) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.querySelector<HTMLElement>(".shortfall-title h2")?.focus({ preventScroll: true });
+  }, [shortfallMode]);
   const homeReturn = useRef<{ scroll: number; focus: HTMLElement | null }>({ scroll: 0, focus: null });
   function goHome() {
     homeReturn.current = { scroll: window.scrollY, focus: document.activeElement as HTMLElement | null };
@@ -410,7 +429,6 @@ export default function App() {
   const [showTable, setShowTable] = useState(false);
   const [fundingValueMode, setFundingValueMode] = useState<FundingValueMode>("future");
   const [selectedFundingAge, setSelectedFundingAge] = useState(defaultInputs.retirementAge);
-  const fundingChartFrameRef = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<ThemePreference>(getInitialTheme);
   const [quizActive, setQuizActive] = useState(false);
   const [appMode, setAppMode] = useState<AppMode>("onboarding");
@@ -466,19 +484,18 @@ export default function App() {
     }
   }, [inputs.retirementAge, nominalFundingRows, selectedFundingAge]);
 
-  useEffect(() => {
-    const frame = fundingChartFrameRef.current;
-    const selectedIndex = fundingRows.findIndex((row) => row.age === selectedFundingAge);
-    if (!frame || selectedIndex < 0 || fundingRows.length < 2) return;
-    const progress = selectedIndex / (fundingRows.length - 1);
-    frame.scrollTo({ left: progress * Math.max(frame.scrollWidth - frame.clientWidth, 0), behavior: "smooth" });
-  }, [fundingRows, selectedFundingAge]);
 
   const resultHeadline = projection.summary.status === "ready"
     ? `Projected spending remains funded through age ${inputs.endAge}`
     : projection.summary.firstShortfallAge
       ? `A projected funding gap begins around age ${projection.summary.firstShortfallAge}`
       : "The current assumptions show a retirement funding gap";
+
+  const planningRates = (compact: boolean) => <RateAssumptions compact={compact} value={inputs} readiness={projection.summary.readinessPercent}
+    onChange={patch => {
+      setInputs(current => ({ ...current, ...patch }));
+      if (patch.currentInvestments !== undefined) setOnboardingAnswers(current => current ? { ...current, unknownBalances: current.unknownBalances?.filter(label => label !== "Investments") } : current);
+    }} incomeActive={inputs.retirementIncomeMethod === "passive"} monthlyContribution={inputs.investmentContribution} />;
 
   const resultInsights = useMemo(() => {
     const years = Math.max(0, inputs.retirementAge - inputs.currentAge);
@@ -629,14 +646,20 @@ export default function App() {
     window.localStorage.setItem("retirement-readiness-theme", theme);
   }, [theme]);
 
-  const homeScreen = showHome ? <main className="app-shell app-shell--landing" data-home-screen>
+  const shortfallScreen = shortfallMode ? <ShortfallPlanner
+    seed={shortfallMode === "from-results" ? inputs : undefined}
+    missing={shortfallMode === "from-results" ? (onboardingAnswers?.unknownBalances ?? []).map(label => label === "Cash" ? "cash savings" : label === "Investments" ? "retirement investments" : "current CPF balances") : []}
+    onBack={closeShortfall} themeControl={<button className="theme-toggle" type="button" onClick={() => setTheme(current => current === "dark" ? "light" : "dark")} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}{theme === "dark" ? "Light" : "Dark"}</button>}
+  /> : null;
+
+  const homeScreen = showHome ? <main className="app-shell app-shell--landing" data-home-screen hidden={Boolean(shortfallMode)}>
     <section className="hero"><h1>Retirement<wbr />Readiness</h1><button className="theme-toggle" type="button" onClick={() => setTheme(current => current === "dark" ? "light" : "dark")} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}{theme === "dark" ? "Light" : "Dark"}</button></section>
-    <RetirementWelcome resume onStart={resumeFromHome} />
+    <RetirementWelcome resume onStart={resumeFromHome} onShortfall={() => openShortfall("quick")} />
   </main> : null;
 
   if (experienceMode === "couple") {
     return (
-      <>{homeScreen}<main className="app-shell app-shell--compact" hidden={showHome}>
+      <>{shortfallScreen}{homeScreen}<main className="app-shell app-shell--compact" hidden={showHome || Boolean(shortfallMode)}>
         <section className="hero">
           <div>
             <p className="eyebrow">Simple Singapore Retirement Checkup</p>
@@ -664,7 +687,7 @@ export default function App() {
   }
 
   return (
-    <>{homeScreen}<main hidden={showHome} className={`app-shell ${quizActive || appMode !== "onboarding" ? "app-shell--compact" : "app-shell--landing"}`}>
+    <>{shortfallScreen}{homeScreen}<main hidden={showHome || Boolean(shortfallMode)} className={`app-shell ${quizActive || appMode !== "onboarding" ? "app-shell--compact" : "app-shell--landing"}`}>
       <section className="hero">
         <div>
           {quizActive || appMode !== "onboarding" ? <p className="eyebrow">Simple Singapore Retirement Checkup</p> : null}
@@ -697,10 +720,9 @@ export default function App() {
         </div>
       </section>
 
-      {appMode === "results" || appMode === "edit" ? <RateAssumptions value={inputs} readiness={projection.summary.readinessPercent} onChange={patch => { setInputs(current => ({ ...current, ...patch })); if (patch.currentInvestments !== undefined) setOnboardingAnswers(current => current ? { ...current, unknownBalances: current.unknownBalances?.filter(label => label !== "Investments") } : current); }} incomeActive={inputs.retirementIncomeMethod === "passive"} monthlyContribution={inputs.investmentContribution} /> : null}
 
       {appMode === "onboarding" ? (
-        <OnboardingWizard onActiveChange={setQuizActive} initialInputs={defaultInputs} onComplete={completeOnboarding} onExploreSample={exploreSample} onPlanTogether={() => setExperienceMode("couple")} />
+        <OnboardingWizard onActiveChange={setQuizActive} initialInputs={defaultInputs} onComplete={completeOnboarding} onExploreSample={exploreSample} onPlanTogether={() => setExperienceMode("couple")} onShortfall={() => openShortfall("quick")} />
       ) : null}
 
       {appMode === "processing" ? (
@@ -711,6 +733,7 @@ export default function App() {
       ) : null}
 
       {appMode === "edit" ? <>
+      {planningRates(false)}
       <div className="edit-mode-header">
         <div><p className="eyebrow">Edit assumptions</p><h2>Fine-tune your retirement picture.</h2><p>Changes recalculate immediately. Return to the outcome when you are ready.</p></div>
         <button className="primary-action" type="button" onClick={showResults}><BadgeCheck size={18} /> View updated result</button>
@@ -1178,6 +1201,8 @@ export default function App() {
 
         {onboardingAnswers?.unknownBalances?.length ? <p className="education-callout" role="status">Incomplete estimate: {onboardingAnswers.unknownBalances.join(", ")} balances were not entered and are excluded. Add these in Edit assumptions before relying on the result.</p> : null}
 
+        {planningRates(true)}
+        <button className="secondary-action" type="button" onClick={() => openShortfall("from-results")}>Plan my monthly contributions</button>
         <ExcelDownload inputs={inputs} projection={projection} />
         <div className="chart-grid">
           <article className="chart-card">
@@ -1230,7 +1255,7 @@ export default function App() {
                 <button type="button" className={fundingValueMode === "today" ? "is-selected" : ""} aria-pressed={fundingValueMode === "today"} onClick={() => setFundingValueMode("today")}>Today's dollars</button>
               </div>
             </div>
-            <ChartLegend
+            <details className="funding-key"><summary>Funding colour key</summary><ChartLegend
               items={[
                 { label: "CPF LIFE", className: "dot-primary" },
                 { label: "Dividends", className: "dot-success" },
@@ -1242,9 +1267,9 @@ export default function App() {
                 { label: "CPF Drawdown", className: "dot-cpf-oa" },
                 { label: "Unfunded", className: "dot-error" }
               ]}
-            />
+            /></details>
             <p className="chart-context-note">{fundingValueMode === "future" ? "Projected annual amounts at each future age." : "Annual amounts converted back to today's purchasing power."} Tap a bar or choose an age below for the exact breakdown.</p>
-            <div className="chart-frame funding-chart-frame" ref={fundingChartFrameRef}>
+            <div className="chart-frame funding-chart-frame">
               <div className="chart-frame__inner funding-chart-frame__inner">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
@@ -1272,7 +1297,6 @@ export default function App() {
                 </ResponsiveContainer>
               </div>
             </div>
-            <p className="chart-swipe-hint">Swipe the chart left to see later ages.</p>
 
             {selectedFundingRow ? (
               <section className="selected-funding" aria-labelledby="selected-funding-title">
@@ -1299,7 +1323,7 @@ export default function App() {
                     { label: "Investments sold", value: selectedFundingRow.investments, className: "funding-investments" },
                     { label: "CPF OA/SA used", value: selectedFundingRow.cpf, className: "funding-cpf" },
                     { label: "Unfunded", value: selectedFundingRow.shortfall, className: "funding-shortfall" }
-                  ].filter((item) => item.value > 0).map((item) => (
+                  ].filter((item) => item.value > 0).sort((a, b) => b.value - a.value).map((item) => (
                     <div className={`selected-funding__item ${item.className}`} key={item.label}>
                       <i aria-hidden="true" />
                       <span>{item.label}</span>

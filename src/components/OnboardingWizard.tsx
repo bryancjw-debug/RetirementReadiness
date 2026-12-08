@@ -37,6 +37,7 @@ interface OnboardingWizardProps {
   onComplete: (inputs: RetirementInputs, answers: OnboardingAnswers) => void;
   onExploreSample: () => void;
   onPlanTogether: () => void;
+  onShortfall: () => void;
   onActiveChange?: (active: boolean) => void;
 }
 
@@ -150,7 +151,7 @@ function incomeTemplate(label: string, retirementAge: number, endAge: number): C
   };
 }
 
-export function OnboardingWizard({ initialInputs, onComplete, onExploreSample, onPlanTogether, onActiveChange }: OnboardingWizardProps) {
+export function OnboardingWizard({ initialInputs, onComplete, onExploreSample, onPlanTogether, onShortfall, onActiveChange }: OnboardingWizardProps) {
   const [started, setStarted] = useState(false);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<OnboardingAnswers>(() => createNewOnboardingAnswers(initialInputs));
@@ -295,7 +296,7 @@ export function OnboardingWizard({ initialInputs, onComplete, onExploreSample, o
 
   return <>
     {!started ? (
-      <RetirementWelcome onStart={() => setStarted(true)} onPlanTogether={onPlanTogether} onExploreSample={onExploreSample} />
+      <RetirementWelcome onStart={() => setStarted(true)} onPlanTogether={onPlanTogether} onExploreSample={onExploreSample} onShortfall={onShortfall} />
     ) : (
     <section className="onboarding-card" data-phase={chapter} aria-label="Guided retirement setup">
       <QuizProgress detail={step === 5 && answers.includeCpf ? `${cpfParts[cpfPart]} (${cpfPart + 1} of 4)` : stepLabels[step]} steps={stepLabels} currentStep={step} onNavigate={jumpTo} />
@@ -493,7 +494,7 @@ export function OnboardingWizard({ initialInputs, onComplete, onExploreSample, o
             </div>
           ) : null}
           {answers.contributionApproach === "none" ? (
-            <div className="education-callout"><CircleHelp size={19} /><p>Your initial result will show what the resources already entered may support without assuming additional contributions.</p></div>
+            <div className="education-callout"><CircleHelp size={19} /><p>See what your current resources could support first. Then try a monthly savings plan on the results page.</p></div>
           ) : null}
           <SrsPlanner inputs={onboardingAnswersToRetirementInputs(answers, initialInputs)} onChange={patch => setAnswers(current => ({ ...current, srsPlanning: { ...current.srsPlanning, ...patch } }))} />
           <RateAssumptions value={answers} incomeActive={answers.retirementIncomePreference === "income"} monthlyContribution={answers.monthlyInvestmentContribution} onChange={updateRates} />
@@ -590,6 +591,11 @@ export function OnboardingWizard({ initialInputs, onComplete, onExploreSample, o
             <CpfExtrasQuiz section="topup" value={answers} onChange={(patch) => setAnswers((current) => ({ ...current, ...patch }))} />
             <div className="education-callout"><CircleHelp size={19} /><p>{answers.currentAge >= 55 ? "Your Special Account is already closed, so this path asks for OA, RA and MA. If you are still working, age-banded contributions continue until your chosen retirement age." : "At age 55, the model forms your Retirement Account and closes the Special Account. CPF LIFE income is then estimated separately from your chosen payout age."}</p></div>
             <SliderQuestion label="CPF LIFE payout start" helper="Choose an age from 65 to 70. This does not have to match your retirement age." value={Math.max(Math.min(70, answers.currentAge), answers.cpfLifeStartAge)} min={Math.min(70, Math.max(65, answers.currentAge))} max={70} step={1} onChange={(value) => update("cpfLifeStartAge", value)} format={(value) => `Age ${value}`} quickValues={[65, 67, 70]} />
+            {answers.retirementAge < answers.cpfLifeStartAge && <div className="cpf-bridge">
+              <div><strong>Age {answers.retirementAge}</strong><span>Retirement starts</span></div>
+              <span className="cpf-bridge__gap">{answers.cpfLifeStartAge - answers.retirementAge} years without CPF LIFE</span>
+              <div><strong>Age {answers.cpfLifeStartAge}</strong><span>CPF LIFE starts</span></div>
+            </div>}
             <div className="optional-question-block"><span className="quiz-subsection__label">Fine-tune CPF LIFE assumptions?</span><div className="segmented-choice"><button type="button" className={!refineCpf ? "is-selected" : ""} onClick={() => setRefineCpf(false)}>Keep Standard defaults</button><button type="button" className={refineCpf ? "is-selected" : ""} onClick={() => setRefineCpf(true)}>Fine tune</button></div></div>
             {refineCpf ? <>
               <div><span className="quiz-subsection__label">CPF LIFE plan assumption</span><div className="quiz-choice-grid quiz-choice-grid--three">{(["Standard", "Basic", "Escalating"] as CpfLifePlan[]).map((option) => <ChoiceCard compact key={option} title={option} selected={answers.cpfLifePlan === option} onClick={() => update("cpfLifePlan", option)} />)}</div></div>
@@ -652,7 +658,6 @@ export function OnboardingWizard({ initialInputs, onComplete, onExploreSample, o
 
       {step === 8 ? (
         <QuestionStep eyebrow="Review" title="Here is the retirement picture we’ll test." intro="These are planning assumptions, not guaranteed outcomes. You can change them from the detailed editor after seeing the result.">
-          <RateAssumptions value={answers} incomeActive={answers.retirementIncomePreference === "income"} monthlyContribution={answers.monthlyInvestmentContribution} onChange={updateRates} />
           <div className="review-edit-links" aria-label="Edit your answers">{stepLabels.slice(0, 8).map((label, index) => <button type="button" className="secondary-action" key={label} onClick={() => jumpTo(index)}>Edit {label}</button>)}</div>
           {(resourceStatus.cash === "unknown" || resourceStatus.investments === "unknown") ? <p className="education-callout">Some balances are unknown and excluded. Your result will be an incomplete estimate.</p> : null}
           <div className="review-grid">
@@ -684,6 +689,7 @@ export function OnboardingWizard({ initialInputs, onComplete, onExploreSample, o
             <article><span>Retirement investment income</span><strong>{answers.retirementIncomePreference === "income" ? "Dividend income first" : "Capital growth and drawdown"}</strong><small>{answers.retirementIncomePreference === "income" ? `${answers.passiveIncomeYieldRate.toFixed(2)}% dividend or distribution yield` : "No separate dividend income assumed"}</small></article>
             <article><span>Planning assumptions</span><strong>{answers.retirementSpendingInflationRate}% inflation · {answers.preRetirementInvestmentReturnRate}% investment return</strong><small>{answers.refineAssumptions ? "Refined during the quiz" : "Starting assumptions retained"}</small></article>
           </div>
+          <RateAssumptions compact value={answers} incomeActive={answers.retirementIncomePreference === "income"} monthlyContribution={answers.monthlyInvestmentContribution} onChange={updateRates} />
           <div className="assumption-note">
             <Sparkles size={20} />
             <p>{answers.includeCpf ? "CPF balances, future contributions and CPF LIFE are included in this first result." : "CPF was excluded by choice and can be added later in Edit assumptions."} SRS remains optional, while events and other income can be switched off for comparison.</p>
@@ -692,6 +698,7 @@ export function OnboardingWizard({ initialInputs, onComplete, onExploreSample, o
       ) : null}
 
       {step === 6 ? <button className="text-action" type="button" onClick={() => { update("includeOneTimeEvents", false); update("includeOtherIncome", false); jumpTo(7); }}>Skip optional events & income</button> : null}
+      {step === 3 && !canContinue && <p className="quiz-required-note" role="status">Choose an answer for {!resourceStatus.cash && !resourceStatus.investments ? "cash savings and retirement investments" : !resourceStatus.cash ? "cash savings" : "retirement investments"} to continue.</p>}
       <div className="quiz-navigation">
         <button className="secondary-action mobile-section-action" type="button" aria-controls="quiz-sections-menu" onClick={() => { const summary = document.querySelector<HTMLElement>(".section-menu summary"); summary?.click(); summary?.focus({ preventScroll: true }); }}>Sections</button>
         <button className="secondary-action" type="button" onClick={back}><ArrowLeft size={18} /> Back</button>

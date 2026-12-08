@@ -1,0 +1,59 @@
+.onboarding-welcome {
+  --landing-text: #182c46;
+  --landing-muted: #354c66;
+  --landing-accent: #244f9b;
+  --landing-surface: #f4f8fe;
+  --landing-border: #a9bbd3;
+  --landing-fade: linear-gradient(90deg, #f4f8fe 0%, rgb(244 248 254 / 94%) 35%, rgb(232 241 253 / 35%) 60%, transparent 78%, rgb(209 226 249 / 72%) 100%),
+    linear-gradient(0deg, rgb(230 240 252 / 98%) 0%, transparent 24%);
+  background-color: var(--landing-surface);
+  border-color: var(--landing-border);
+}
+
+:root[data-theme="dark"] .onboarding-welcome {
+  --landing-text: #f6f8ff;
+  --landing-muted: #d3deef;
+  --landing-accent: #b3ceff;
+  --landing-surface: #142235;
+  --landing-border: #5d748f;
+  --landing-fade: linear-gradient(90deg, #0c1729 0%, rgb(12 23 41 / 90%) 35%, rgb(12 23 41 / 28%) 64%, transparent 84%),
+    linear-gradient(0deg, rgb(12 23 41 / 94%) 0%, transparent 22%);
+  background-image: url("./assets/singapore-retirement-night.webp");
+}
+
+.onboarding-welcome::before { background: var(--landing-fade); }
+html body .onboarding-welcome .onboarding-welcome__copy h2 { color: var(--landing-text); }
+html body .onboarding-welcome .onboarding-welcome__copy > p:not(.eyebrow),
+.onboarding-welcome .welcome-preview :is(p,small,strong),
+.onboarding-welcome :is(.welcome-preview__facts,.welcome-confidence) { color: var(--landing-muted); }
+.onboarding-welcome .onboarding-welcome__copy .eyebrow,
+.onboarding-welcome .welcome-preview__top span { color: var(--landing-accent); }
+.onboarding-welcome .welcome-preview { background: var(--landing-surface); color: var(--landing-text); border-color: var(--landing-border); border-radius: 8px; box-shadow: none; backdrop-filter: none; }
+.onboarding-welcome .welcome-readiness-preview strong,
+.onboarding-welcome .welcome-readiness-ring span { color: var(--landing-text); }
+.onboarding-welcome .welcome-readiness-ring { background: conic-gradient(var(--landing-accent) 0 82%, var(--landing-border) 82%); }
+.onboarding-welcome .welcome-readiness-ring::after { background: var(--landing-surface); }
+.onboarding-welcome .welcome-wealth-preview { border-color: var(--landing-border); }
+.onboarding-welcome .welcome-wealth-preview i { background: var(--landing-accent); }
+.onboarding-welcome :is(.welcome-preview__facts,.welcome-confidence) svg { color: var(--landing-accent); }
+.onboarding-welcome .welcome-confidence { border-color: var(--landing-border); }
+html body .onboarding-welcome .text-action {
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 6px;
+  background: var(--landing-surface);
+  color: var(--landing-accent);
+}
+.onboarding-welcome .plan-together-action { color: var(--landing-text); background: var(--landing-surface); border-color: var(--landing-border); }
+:root[data-theme="light"] .onboarding-welcome .welcome-primary-action { color: #fff; background: #2d58b5; border-color: #2d58b5; }
+:root[data-theme="light"] .onboarding-welcome .welcome-primary-action:hover { background: #244888; }
+
+@media (max-width: 720px) {
+  html body .onboarding-welcome { background-size: auto 540px; background-position: 64% top; }
+  .onboarding-welcome {
+    --landing-fade: linear-gradient(180deg, #f4f8fe 0, rgb(244 248 254 / 94%) 285px, rgb(232 241 253 / 40%) 390px, #f4f8fe 540px);
+  }
+  :root[data-theme="dark"] .onboarding-welcome {
+    --landing-fade: linear-gradient(180deg, #0c1729 0, rgb(12 23 41 / 92%) 265px, rgb(12 23 41 / 24%) 405px, #142235 540px);
+  }
+}
