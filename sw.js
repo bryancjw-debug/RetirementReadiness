@@ -1,6 +1,6 @@
-const CACHE = "retirementreadiness-shell-89ecc94cc863";
+const CACHE = "retirementreadiness-shell-b76411684963";
 const PREFIX = "retirementreadiness-shell-";
-const SHELL = ["./assets/charts-EJ_F0YH-.js","./assets/excelExport-DHnNbhE3.js","./assets/index-DZvt2grS.css","./assets/index-Z60_V2qP.js","./assets/singapore-retirement-lifestyle-hero-DeLDF0JQ.jpg","./assets/singapore-waterfront-maltipoos-04O35OrO.webp","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest","./pwa.css","./pwa.js"];
+const SHELL = ["./assets/charts-EJ_F0YH-.js","./assets/excelExport-DlDNbwHQ.js","./assets/index-4xucrUzZ.js","./assets/index-DToe92H2.css","./assets/singapore-retirement-lifestyle-hero-DeLDF0JQ.jpg","./assets/singapore-retirement-night-wiX2RRtY.webp","./assets/singapore-waterfront-maltipoos-04O35OrO.webp","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest","./pwa.css","./pwa.js"];
 const allowed = new Set(SHELL.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL.map(path => new Request(new URL(path, self.registration.scope).href, { cache: "reload" }))))));
 self.addEventListener("activate", event => event.waitUntil((async () => {
