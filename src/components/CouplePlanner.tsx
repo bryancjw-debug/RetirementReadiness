@@ -5,6 +5,7 @@ import { cloneHouseholdPlan, createDefaultHouseholdPlan, type HouseholdPlan } fr
 import { formatCurrency, formatPercent } from "../utils/formatters";
 import { projectHousehold } from "../utils/householdProjection";
 import { SpendingRoom } from "./SpendingRoom";
+import { RetirementComparison } from "./RetirementComparison";
 import { CoupleOnboardingWizard } from "./CoupleOnboardingWizard";
 import { HouseholdCpfCosts } from "./HouseholdCpfCosts";
 import { RateAssumptions } from "./RateAssumptions";
@@ -211,6 +212,7 @@ export function CouplePlanner({ onExit }: { onExit: () => void }) {
         </article>
       </div>
 
+      <RetirementComparison plan={roomPlan} onApply={scenario => { if ("household" in scenario) setPlan(scenario.household); }}/>
       {projection.summary.status === "ready" && <SpendingRoom plan={roomPlan}/>}
       <div className="metric-grid">
         <Metric label="Estimated need funded" value={formatPercent(projection.summary.readinessPercent)} note="Across the household projection" tone={projection.summary.status === "ready" ? "good" : "warn"} />

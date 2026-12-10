@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SpendingRoom } from "./components/SpendingRoom";
+import { RetirementComparison } from "./components/RetirementComparison";
 import { ShortfallPlanner } from "./components/ShortfallPlanner";
 import "./rates.css";
 import {
@@ -1349,6 +1350,8 @@ export default function App() {
           <MetricCard label="Peak Wealth" value={formatCurrency(projection.summary.peakBalance)} note={`At age ${projection.summary.peakBalanceAge}`} />
         </div>
 
+        <RetirementComparison plan={roomPlan} incomplete={Boolean(onboardingAnswers?.unknownBalances?.length)}
+          onApply={scenario => { if ("individual" in scenario) setInputs(scenario.individual); }} />
         {projection.summary.status === "ready" ? <SpendingRoom plan={roomPlan} incomplete={Boolean(onboardingAnswers?.unknownBalances?.length)}/> :
         <section className="gap-card" aria-labelledby="gap-card-title">
           <div className="gap-card__copy">
