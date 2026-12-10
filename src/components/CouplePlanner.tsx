@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { BadgeCheck, Calculator, CircleAlert, Pencil, RotateCcw, Sparkles, Users } from "lucide-react";
+import { Calculator, Pencil, RotateCcw, Sparkles, Users } from "lucide-react";
 import { cloneHouseholdPlan, createDefaultHouseholdPlan, type HouseholdPlan } from "../household";
 import { formatCurrency, formatPercent } from "../utils/formatters";
 import { projectHousehold } from "../utils/householdProjection";
@@ -10,6 +10,8 @@ import { CoupleOnboardingWizard } from "./CoupleOnboardingWizard";
 import { HouseholdCpfCosts } from "./HouseholdCpfCosts";
 import { RateAssumptions } from "./RateAssumptions";
 import { ExcelDownload } from "./ExcelDownload";
+import { ResultNavigation } from "./ResultNavigation";
+import { ReadinessScore } from "./ReadinessScore";
 import { HouseholdSrsDetails } from "./HouseholdSrsDetails";
 import { ProjectionProcessing } from "./ProjectionProcessing";
 import { meaningfulChartItems } from "../utils/chartTooltip";
@@ -121,13 +123,13 @@ export function CouplePlanner({ onExit }: { onExit: () => void }) {
 
   return (
     <section className="couple-results results-section" aria-label="Household retirement results">
-
+      <ResultNavigation actions={<ExcelDownload household={plan} householdProjection={projection} />} />
       <div className="results-header">
+        <ReadinessScore percent={projection.summary.readinessPercent} funded={projection.summary.status === "ready"} />
         <div><p className="eyebrow">Your household retirement picture</p><h2>{resultHeadline}</h2><p>The model funds {formatCurrency(projection.summary.totalFundedRetirementNeed)} of an estimated {formatCurrency(projection.summary.totalRetirementNeed)} household retirement spending need.</p><p className="result-subline">One household target: <strong>{formatCurrency(plan.retirementSpendingAnnual / 12)} per month today</strong> · <strong>{formatCurrency(startRow.householdSpending / 12)} per month when spending begins</strong></p><div className="results-action-row"><button className="results-edit-action" type="button" onClick={() => { setMode("edit"); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil size={17} /> Edit household assumptions</button><button className="secondary-action" type="button" onClick={onExit}><RotateCcw size={17} /> Start over</button></div></div>
-        <div className="results-header__badge">{projection.summary.status === "ready" ? <BadgeCheck size={28} /> : <CircleAlert size={28} />}<strong>{formatPercent(projection.summary.readinessPercent)}</strong></div>
       </div>
+      <RetirementComparison plan={roomPlan} onApply={scenario => { if ("household" in scenario) setPlan(scenario.household); }}/>
       <RateAssumptions compact value={plan} readiness={projection.summary.readinessPercent} onChange={patch => setPlan(current => ({ ...current, ...patch }))} monthlyContribution={plan.people.reduce((sum, person) => sum + person.inputs.investmentContribution, 0)} />
-      <ExcelDownload household={plan} householdProjection={projection} />
       <div className="summary-strip household-summary-strip">
         <div><span>Household spending begins</span><strong>{projection.summary.retirementStartYear}</strong></div>
         <div><span>{plan.people[0].label}</span><strong>Retires at {plan.people[0].inputs.retirementAge}</strong></div>
@@ -212,7 +214,6 @@ export function CouplePlanner({ onExit }: { onExit: () => void }) {
         </article>
       </div>
 
-      <RetirementComparison plan={roomPlan} onApply={scenario => { if ("household" in scenario) setPlan(scenario.household); }}/>
       {projection.summary.status === "ready" && <SpendingRoom plan={roomPlan}/>}
       <div className="metric-grid">
         <Metric label="Estimated need funded" value={formatPercent(projection.summary.readinessPercent)} note="Across the household projection" tone={projection.summary.status === "ready" ? "good" : "warn"} />

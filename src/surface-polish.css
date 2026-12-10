@@ -1,0 +1,208 @@
+:root {
+  --quiet-border: color-mix(in srgb, var(--line) 70%, var(--surface));
+  --quiet-control: color-mix(in srgb, var(--surface-soft) 84%, var(--surface));
+  --quiet-selected: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  --quiet-hover: color-mix(in srgb, var(--primary) 7%, var(--surface-soft));
+}
+
+html body .app-shell--compact .hero {
+  border-color: transparent;
+  border-bottom-color: var(--quiet-border);
+  border-radius: 0;
+  background: transparent;
+}
+
+html body :is(.onboarding-card,.metric-card,.chart-card,.math-card,.table-card,.resource-question,.quiz-slider-block,.insight-item,.insights-card,.scenario-details-card,.gap-option-card,.couple-person-card) {
+  border-color: var(--quiet-border) !important;
+}
+
+html body :is(.quiz-choice,.resource-choice) {
+  border-color: var(--quiet-border) !important;
+  background: var(--quiet-control);
+}
+
+html body :is(.quiz-choice,.resource-choice).is-selected {
+  background: var(--quiet-selected);
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--surface)) !important;
+  outline: none;
+}
+html body .quiz-choice.is-selected { border-width: 1px; padding: 18px; }
+
+html body .app-shell :is(.quiz-choice,.resource-choice):focus-visible,
+html body .comparison-choices button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+html body .app-shell :is(.secondary-action,.theme-toggle):not(.plan-together-action) {
+  border-color: transparent;
+  background: var(--quiet-control);
+  color: var(--text);
+  border-radius: 8px;
+}
+
+html body .app-shell :is(.secondary-action,.theme-toggle):not(.plan-together-action):hover:not(:disabled),
+html body :is(.quiz-choice,.resource-choice):hover:not(.is-selected) {
+  background: var(--quiet-hover);
+}
+
+html body .app-shell .secondary-action[aria-pressed="true"] {
+  background: var(--quiet-selected);
+}
+
+html body :is(.resource-question > h3,.quiz-slider-block[data-category] > .quiz-slider-block__header) {
+  border-bottom-color: var(--quiet-border);
+}
+
+html body .onboarding-card .quiz-progress {
+  border-inline-end: 1px solid var(--quiet-border);
+}
+
+.section-menu button[aria-current], .workspace-navigation button[aria-current] {
+  background: var(--quiet-selected);
+  border-color: transparent;
+}
+
+html body .workspace-navigation,
+html body .shortfall-result,
+html body .shortfall-form,
+html body .help-tip > button {
+  border-color: var(--quiet-border);
+}
+
+html body .app-shell :is(.primary-action,.results-edit-action) { border-radius: 8px; }
+
+html body .app-shell .results-header__badge {
+  border-color: transparent;
+  background: var(--quiet-selected);
+}
+
+.retirement-comparison {
+  border-block: 1px solid var(--quiet-border);
+  padding-block: 16px 20px;
+  margin-block: 16px 24px;
+}
+.comparison-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 14px; }
+.comparison-header h3 { margin: 0; font: 600 24px/1.2 var(--rr-heading); }
+.comparison-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.comparison-choices button { display: flex; gap: 8px; align-items: center; min-width: 0; min-height: 48px; text-align: start; padding: 9px 12px; border: 1px solid transparent; border-radius: 8px; background: var(--quiet-control); color: var(--text); font-weight: 600; }
+.comparison-choices button svg { flex-shrink: 0; color: var(--primary); }
+.comparison-choices button[aria-pressed="true"] { background: var(--quiet-selected); border-color: color-mix(in srgb, var(--primary) 55%, var(--surface)); }
+.comparison-choices button:hover:not([aria-pressed="true"]) { background: var(--quiet-hover); }
+.shortfall-question-choices { grid-template-columns: 1fr; gap: 6px; }
+.retirement-comparison .mix-estimate { border-inline-start: 3px solid var(--primary); padding: 12px 14px; background: var(--quiet-control); }
+
+@media (max-width: 1000px) { html body .onboarding-card .quiz-progress { border-inline-end: 0; } }
+@media (max-width: 550px) {
+  .comparison-choices { grid-template-columns: 1fr; gap: 6px; }
+  .comparison-header h3 { font-size: 22px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .comparison-choices button { transition: background-color 160ms ease, border-color 160ms ease; }
+}
+
+/* A: Planning Journal. B: Guided Workspace. The landing artwork stays separate. */
+html body:has(.shortfall-workspace, .app-shell:not([hidden]) .planning-journal) {
+  background: var(--bg);
+}
+body:has(.shortfall-workspace)::before,
+body:has(.app-shell:not([hidden]) .planning-journal)::before,
+body:has(.shortfall-workspace)::after,
+body:has(.app-shell:not([hidden]) .planning-journal)::after { content: none; }
+
+html body .onboarding-card.planning-journal { background: var(--surface); border-color: transparent !important; }
+.planning-journal .quiz-step__intro { max-width: 64ch; }
+html body .planning-journal :is(.quiz-choice,.resource-choice) {
+  border-color: transparent !important;
+  border-block-end-color: var(--quiet-border) !important;
+  border-radius: 0 !important;
+  background: transparent;
+}
+html body .planning-journal :is(.quiz-choice,.resource-choice).is-selected {
+  background: var(--quiet-selected);
+  border-block-end-color: var(--primary) !important;
+}
+html body .planning-journal .resource-question {
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+}
+
+.shortfall-workspace-header { grid-column: 1 / -1; min-width: 0; }
+.shortfall-workspace-header .shortfall-title { margin-bottom: 12px; }
+.shortfall-workspace-header h2 { margin: 0; font-size: 36px; }
+.shortfall-workspace .shortfall-question-choices { grid-template-columns: repeat(3,minmax(0,1fr)); column-gap: 20px; border-bottom: 1px solid var(--quiet-border); }
+.shortfall-workspace .shortfall-question-choices button {
+  border: 0;
+  border-block-end: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 6px;
+}
+.shortfall-workspace .shortfall-question-choices button[aria-pressed="true"] {
+  border-block-end-color: var(--primary);
+  color: var(--primary);
+}
+.shortfall-workspace .shortfall-question-choices button:hover { background: var(--quiet-hover); }
+.shortfall-workspace .shortfall-layout { grid-template-columns: minmax(0,1fr) minmax(0,1.12fr); gap: 22px 32px; }
+html body .shortfall-workspace :is(.shortfall-form,.shortfall-result) { border: 0; background: transparent; }
+.shortfall-workspace .shortfall-form { padding-inline: 0; padding-block: 8px 20px; }
+.shortfall-workspace .shortfall-fields input:not([type=checkbox]) {
+  background: var(--quiet-control);
+  border-color: color-mix(in srgb, var(--line-strong) 78%, var(--surface));
+  border-radius: 8px;
+}
+html body .shortfall-workspace :is(.shortfall-result,.shortfall-empty) {
+  min-width: 0;
+  border-inline-start: 1px solid var(--quiet-border);
+  border-radius: 0;
+  padding: 8px 0 16px 28px;
+}
+.shortfall-empty h2 { margin: 12px 0 0; font: 600 24px/1.25 var(--rr-heading); }
+.shortfall-empty p { margin: 4px 0 0; color: var(--muted); }
+.shortfall-workspace .shortfall-art--paths { height: 115px; }
+.shortfall-workspace .mix-estimate {
+  background: linear-gradient(105deg,var(--quiet-selected),var(--surface));
+  border: 0;
+  padding: 16px;
+  border-radius: 8px;
+}
+.shortfall-workspace .mix-estimate > strong { font: 600 38px/1.18 var(--rr-heading); }
+.shortfall-workspace .mix-growth__chart { height: 250px; }
+.shortfall-workspace .mix-phases { margin-top: 16px; }
+
+html:has(.app-shell:not([hidden]) .planning-journal) { scrollbar-gutter: stable; }
+.results-header:has(.readiness-score) { display: grid; }
+.readiness-score {
+  --score-accent: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-inline-start: 3px solid var(--score-accent);
+  border-radius: 8px;
+  color: var(--text);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--score-accent) 13%, var(--surface)), var(--surface));
+}
+.readiness-score[data-status="funded"] { --score-accent: var(--green); }
+.readiness-score[data-status="gap"] { --score-accent: var(--red); }
+.readiness-score[data-status="incomplete"] { --score-accent: var(--amber); }
+.readiness-score svg { flex-shrink: 0; color: var(--score-accent); }
+.readiness-score span, .readiness-score small { display: block; }
+.readiness-score strong { display: block; color: var(--score-accent); font-size: 44px; line-height: 1.12; font-variant-numeric: tabular-nums; }
+.readiness-score small { color: var(--muted); }
+.workspace-navigation__actions { margin-top: 8px; border-top: 1px solid var(--quiet-border); padding-top: 8px; width: 100%; }
+.workspace-navigation__actions .excel-download { margin: 0; gap: 4px; }
+.workspace-navigation__actions .excel-download small { display: none; }
+.workspace-navigation__actions .excel-download button { width: 100%; }
+
+@media (max-width: 800px) {
+  .shortfall-workspace .shortfall-layout { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  html body .shortfall-workspace :is(.shortfall-result,.shortfall-empty) { border-inline-start: 0; border-block-start: 1px solid var(--quiet-border); padding: 16px 0; }
+}
+@media (max-width: 550px) {
+  .shortfall-workspace-header h2 { font-size: 28px; }
+  .shortfall-workspace .shortfall-question-choices { grid-template-columns: minmax(0,1fr); gap: 2px; }
+  .shortfall-workspace .shortfall-question-choices button[aria-pressed="true"] { background: var(--quiet-selected); }
+  .shortfall-workspace .mix-estimate > strong { font-size: 32px; }
+}

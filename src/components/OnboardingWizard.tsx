@@ -298,7 +298,7 @@ export function OnboardingWizard({ initialInputs, onComplete, onExploreSample, o
     {!started ? (
       <RetirementWelcome onStart={() => setStarted(true)} onPlanTogether={onPlanTogether} onExploreSample={onExploreSample} onShortfall={onShortfall} />
     ) : (
-    <section className="onboarding-card" data-phase={chapter} aria-label="Guided retirement setup">
+    <section className="onboarding-card planning-journal" data-phase={chapter} aria-label="Guided retirement setup">
       <QuizProgress detail={step === 5 && answers.includeCpf ? `${cpfParts[cpfPart]} (${cpfPart + 1} of 4)` : stepLabels[step]} steps={stepLabels} currentStep={step} onNavigate={jumpTo} />
 
       {step === 0 ? (

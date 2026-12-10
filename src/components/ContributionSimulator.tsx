@@ -87,11 +87,6 @@ export function MixPreview({ inputs: initial, question = "contribution", monthly
       </div>
     </section>}
     {capital && <>
-    <div className="mix-phases" aria-label="Planning assumptions">
-      <div><strong>Build savings</strong><p>Cash earns {inputs.cashInterestRate}% and investments assume {inputs.preRetirementInvestmentReturnRate}% annual total return. Contributions stay flat.</p></div>
-      <div><strong>Fund retirement</strong><p>At age {inputs.retirementAge}, the model assumes your invested balance moves into income funds: {inputs.passiveIncomeYieldRate}% distributions plus {inputs.retirementReturnRate}% capital growth per year, replacing the earlier {inputs.preRetirementInvestmentReturnRate}% assumption. Cash stays at {inputs.cashInterestRate}%. Drawdown covers what income doesn't.</p></div>
-    </div>
-    <p className="mix-assumptions">Model assumptions, not a recommendation. Returns and distributions aren’t guaranteed.</p>
     <section className="mix-growth" aria-label="Retirement capital and asset growth">
       <div className="shortfall-title"><h3>Target at age {inputs.retirementAge}</h3>
         <HelpTip label="About your retirement capital target">Estimated starting cash and investments needed to fund spending through age {inputs.endAge}, in future Singapore dollars. It uses the projected asset mix at retirement and any entered CPF LIFE payout. During retirement the model assumes {inputs.cashInterestRate}% cash interest, {inputs.retirementReturnRate}% investment growth and {inputs.passiveIncomeYieldRate}% investment income per year. It is not a guarantee or a CPF retirement sum.</HelpTip></div>
@@ -125,6 +120,11 @@ export function MixPreview({ inputs: initial, question = "contribution", monthly
         <strong>{formatCurrency(source.amount)}</strong></li>)}</ul>
       <p className="mix-assumptions">CPF LIFE is counted first. The breakdown shows only amounts used for spending.</p>
     </section>
+    <div className="mix-phases" aria-label="Planning assumptions">
+      <div><strong>Build savings</strong><p>Cash earns {inputs.cashInterestRate}% and investments assume {inputs.preRetirementInvestmentReturnRate}% annual total return. Contributions stay flat.</p></div>
+      <div><strong>Fund retirement</strong><p>At age {inputs.retirementAge}, the model assumes your invested balance moves into income funds: {inputs.passiveIncomeYieldRate}% distributions plus {inputs.retirementReturnRate}% capital growth per year, replacing the earlier {inputs.preRetirementInvestmentReturnRate}% assumption. Cash stays at {inputs.cashInterestRate}%. Drawdown covers what income doesn't.</p></div>
+      <p className="mix-assumptions">Model assumptions, not a recommendation. Returns and distributions aren’t guaranteed.</p>
+    </div>
     </>}
   </>;
 }

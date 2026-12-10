@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { CalendarDays, Coins, Wallet } from "lucide-react";
 import type { RoomPlan } from "../utils/spendingRoom";
 import { formatCurrency } from "../utils/formatters";
 import { retirementQuestions, scenarioPerson, solveRetirementQuestion, type RetirementQuestion } from "../utils/retirementQuestions";
 import { HelpTip } from "./HelpTip";
 
 type Comparison = ReturnType<typeof solveRetirementQuestion>;
+const questionIcons = { age: CalendarDays, contribution: Coins, spending: Wallet };
 
 export function RetirementComparison({ plan, incomplete = false, onApply }: {
   plan: RoomPlan; incomplete?: boolean; onApply: (scenario: RoomPlan) => void;
@@ -24,13 +26,18 @@ export function RetirementComparison({ plan, incomplete = false, onApply }: {
     ? Math[result.scenario.household.retirementStart === "both" ? "max" : "min"](...result.scenario.household.people.map(member => member.inputs.retirementAge - member.inputs.currentAge))
     : startAge - inputs.currentAge;
   const inflation = household?.retirementSpendingInflationRate ?? inputs.retirementSpendingInflationRate;
-  return <details className="contribution-simulator retirement-comparison">
-    <summary>What could I change?</summary>
+  return <section className="retirement-comparison" aria-label="Explore your options">
+    <header className="comparison-header"><div><h3>Explore your options</h3>
+      <p className="mix-assumptions">Compare changes using your detailed plan.</p></div></header>
     {incomplete ? <p>Complete the missing balances in Edit assumptions before comparing scenarios.</p> : <div className="shortfall-fields">
-      <p className="retirement-question mix-assumptions">Compare using your detailed plan. Nothing changes until you choose Use this scenario.</p>
-      <label className="retirement-question">What would you like to find out?<select aria-label="What would you like to find out?" value={question} onChange={event => {
-        setQuestion(event.target.value as RetirementQuestion); setTested(undefined);
-      }}>{Object.entries(retirementQuestions).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+      <div className="comparison-choices retirement-question" role="group" aria-label="What would you like to find out?">
+        {(["age","contribution","spending"] as const).map(key => {
+          const Icon = questionIcons[key];
+          return <button type="button" key={key} aria-pressed={question === key} onClick={() => {
+            if (question !== key) { setQuestion(key); setTested(undefined); }
+          }}><Icon size={19} aria-hidden="true" />{retirementQuestions[key]}</button>;
+        })}
+      </div>
       {household && question !== "spending" && <label className="retirement-question">Whose {question === "age" ? "retirement age" : "contribution"} should change?<select value={person} onChange={event => {
         setPerson(event.target.value === "1" ? 1 : 0); setTested(undefined); setMixOverride(null);
       }}>{household.people.map((member, index) => <option key={member.id} value={index}>{member.label}</option>)}</select></label>}
@@ -54,8 +61,9 @@ export function RetirementComparison({ plan, incomplete = false, onApply }: {
           </> : question === "spending" ? <p>Base spending in today’s SGD; {formatCurrency(result.value * (1 + inflation / 100) ** spendingOffset)}/month when retirement spending begins.</p>
             : <p>Total contribution {household ? `for ${household.people[person].label}` : "from today"}, not an extra amount. {formatCurrency(result.value * (1 - mix / 100))} cash · {formatCurrency(result.value * mix / 100)} investments per month.</p>}
           <button type="button" className="primary-action" onClick={() => { onApply(result.scenario); setTested(undefined); }}>Use this scenario</button>
+          <p className="mix-assumptions">Your plan changes only when you apply this scenario.</p>
         </> : <p>{question === "age" ? "No tested retirement age funds every projected year." : "No estimate found within the tested range under these assumptions."}</p>}
       </div>}
     </div>}
-  </details>;
+  </section>;
 }

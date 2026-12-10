@@ -7,7 +7,7 @@
   --landing-fade: linear-gradient(90deg, #f4f8fe 0%, rgb(244 248 254 / 94%) 35%, rgb(232 241 253 / 35%) 60%, transparent 78%, rgb(209 226 249 / 72%) 100%),
     linear-gradient(0deg, rgb(230 240 252 / 98%) 0%, transparent 24%);
   background-color: var(--landing-surface);
-  border-color: var(--landing-border);
+  border: 0;
 }
 
 :root[data-theme="dark"] .onboarding-welcome {
@@ -28,7 +28,7 @@ html body .onboarding-welcome .onboarding-welcome__copy > p:not(.eyebrow),
 .onboarding-welcome :is(.welcome-preview__facts,.welcome-confidence) { color: var(--landing-muted); }
 .onboarding-welcome .onboarding-welcome__copy .eyebrow,
 .onboarding-welcome .welcome-preview__top span { color: var(--landing-accent); }
-.onboarding-welcome .welcome-preview { background: var(--landing-surface); color: var(--landing-text); border-color: var(--landing-border); border-radius: 8px; box-shadow: none; backdrop-filter: none; }
+.onboarding-welcome .welcome-preview { background: var(--landing-surface); color: var(--landing-text); border: 0; border-radius: 8px; box-shadow: none; backdrop-filter: none; }
 .onboarding-welcome .welcome-readiness-preview strong,
 .onboarding-welcome .welcome-readiness-ring span { color: var(--landing-text); }
 .onboarding-welcome .welcome-readiness-ring { background: conic-gradient(var(--landing-accent) 0 82%, var(--landing-border) 82%); }
@@ -44,7 +44,36 @@ html body .onboarding-welcome .text-action {
   background: var(--landing-surface);
   color: var(--landing-accent);
 }
-.onboarding-welcome .plan-together-action { color: var(--landing-text); background: var(--landing-surface); border-color: var(--landing-border); }
+html body .app-shell--landing .hero {
+  background: transparent;
+  border-color: transparent;
+}
+
+html body .app-shell--landing .theme-toggle,
+html body .onboarding-welcome .welcome-primary-action {
+  border: 0;
+  border-radius: 999px;
+}
+
+html body .onboarding-welcome .plan-together-action,
+html body .onboarding-welcome .help-tip > button {
+  border: 0;
+  border-radius: 999px;
+  color: var(--landing-text);
+  background: var(--landing-surface);
+}
+
+html body .onboarding-welcome .plan-together-action:hover,
+html body .onboarding-welcome .help-tip > button:hover {
+  background: color-mix(in srgb, var(--landing-surface) 88%, var(--landing-accent));
+}
+
+html body .onboarding-welcome .help-tip > button { color: var(--landing-accent); }
+html body .app-shell--landing .hero .theme-toggle:focus-visible,
+html body .onboarding-welcome button:focus-visible {
+  outline: 3px solid var(--landing-accent, var(--primary));
+  outline-offset: 3px;
+}
 :root[data-theme="light"] .onboarding-welcome .welcome-primary-action { color: #fff; background: #2d58b5; border-color: #2d58b5; }
 :root[data-theme="light"] .onboarding-welcome .welcome-primary-action:hover { background: #244888; }
 

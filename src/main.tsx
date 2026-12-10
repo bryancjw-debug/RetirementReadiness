@@ -8,7 +8,7 @@ import "./workspace.css";
 import "./reading-flow.css";
 import "./landing-themes.css";
 import "./shortfall-planner.css";
-import { ResultNavigation } from "./components/ResultNavigation";
+import "./surface-polish.css";
 
 if (import.meta.env.PROD) {
   const script = document.createElement("script");
@@ -20,6 +20,5 @@ if (import.meta.env.PROD) {
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />
-    <ResultNavigation />
   </React.StrictMode>
 );

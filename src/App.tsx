@@ -14,12 +14,14 @@ import {
   XAxis,
   YAxis
 } from "recharts";
-import { BadgeCheck, Calculator, CircleAlert, CircleHelp, Home, Moon, Pencil, Plus, RotateCcw, ShieldCheck, Sparkles, Sun, Trash2 } from "lucide-react";
+import { BadgeCheck, Calculator, CircleHelp, Home, Moon, Pencil, Plus, RotateCcw, ShieldCheck, Sparkles, Sun, Trash2 } from "lucide-react";
 import { RetirementWelcome } from "./components/RetirementWelcome";
 import { YearTable as ResponsiveYearTable } from "./components/YearTable";
 import { RateAssumptions } from "./components/RateAssumptions";
 import { SrsPlanner } from "./components/SrsPlanner";
 import { ExcelDownload } from "./components/ExcelDownload";
+import { ResultNavigation } from "./components/ResultNavigation";
+import { ReadinessScore } from "./components/ReadinessScore";
 import { OnboardingWizard } from "./components/OnboardingWizard";
 import { CouplePlanner } from "./components/CouplePlanner";
 import { CpfExtrasQuiz } from "./components/CpfExtrasQuiz";
@@ -1181,11 +1183,13 @@ export default function App() {
       </div>
       </> : null}
 
+      {(appMode === "results" || appMode === "edit") && <ResultNavigation actions={appMode === "results" && <ExcelDownload inputs={inputs} projection={projection} />} />}
       {appMode === "results" ? <section className="results-section" id="results">
         <div className="results-header">
+          <ReadinessScore percent={projection.summary.readinessPercent} funded={projection.summary.status === "ready"} incomplete={Boolean(onboardingAnswers?.unknownBalances?.length)} />
           <div>
             <p className="eyebrow">{onboardingAnswers?.preferredName ? `${onboardingAnswers.preferredName}, your initial picture` : "Your initial retirement picture"}</p>
-            <h2>{resultHeadline}</h2>
+            <h2>{onboardingAnswers?.unknownBalances?.length ? "Your estimate is missing some balances" : resultHeadline}</h2>
             <p>
               Based on the assumptions entered, the model funds {formatCurrency(projection.summary.totalFundedRetirementNeed)} of an estimated {formatCurrency(projection.summary.totalRetirementNeed)} retirement spending need.
             </p>
@@ -1194,17 +1198,14 @@ export default function App() {
             </p>
             <button className="results-edit-action" type="button" onClick={() => { setAppMode("edit"); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil size={17} /> Edit assumptions</button>
           </div>
-          <div className="results-header__badge">
-            {projection.summary.status === "ready" ? <BadgeCheck size={28} /> : <CircleAlert size={28} />}
-            <strong>{formatPercent(projection.summary.readinessPercent)}</strong>
-          </div>
         </div>
 
         {onboardingAnswers?.unknownBalances?.length ? <p className="education-callout" role="status">Incomplete estimate: {onboardingAnswers.unknownBalances.join(", ")} balances were not entered and are excluded. Add these in Edit assumptions before relying on the result.</p> : null}
 
+        <RetirementComparison plan={roomPlan} incomplete={Boolean(onboardingAnswers?.unknownBalances?.length)}
+          onApply={scenario => { if ("individual" in scenario) setInputs(scenario.individual); }} />
         {planningRates(true)}
         <button className="secondary-action" type="button" onClick={() => openShortfall("from-results")}>Plan my monthly contributions</button>
-        <ExcelDownload inputs={inputs} projection={projection} />
         <div className="chart-grid">
           <article className="chart-card">
             <div className="chart-card__header">
@@ -1350,8 +1351,6 @@ export default function App() {
           <MetricCard label="Peak Wealth" value={formatCurrency(projection.summary.peakBalance)} note={`At age ${projection.summary.peakBalanceAge}`} />
         </div>
 
-        <RetirementComparison plan={roomPlan} incomplete={Boolean(onboardingAnswers?.unknownBalances?.length)}
-          onApply={scenario => { if ("individual" in scenario) setInputs(scenario.individual); }} />
         {projection.summary.status === "ready" ? <SpendingRoom plan={roomPlan} incomplete={Boolean(onboardingAnswers?.unknownBalances?.length)}/> :
         <section className="gap-card" aria-labelledby="gap-card-title">
           <div className="gap-card__copy">
@@ -1460,7 +1459,7 @@ export default function App() {
               {showTable ? "Hide Table" : `View ${formatNumber(projection.rows.length)} Rows`}
             </button>
           </div>
-          {showTable ? <><ExcelDownload inputs={inputs} projection={projection} /><ResponsiveYearTable rows={projection.rows} /></> : null}
+          {showTable ? <ResponsiveYearTable rows={projection.rows} /> : null}
         </section>
       </section> : null}
 

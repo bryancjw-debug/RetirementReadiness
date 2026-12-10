@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Home } from "lucide-react";
+import { ArrowRight, CalendarDays, Coins, Home, Wallet } from "lucide-react";
 import type { RetirementInputs } from "../types";
 import { formatCurrency } from "../utils/formatters";
 import { quickPlannerInputs } from "../utils/quickPlanner";
@@ -51,21 +51,29 @@ export function ShortfallPlanner({ seed, missing, onBack, themeControl }: {
     requestAnimationFrame(() => resultHeading.current?.focus());
   }
 
-  return <main className="app-shell app-shell--compact" data-home-screen aria-labelledby={title}>
+  return <main className="app-shell app-shell--compact shortfall-workspace" data-home-screen aria-labelledby={title}>
     <section className="hero"><h1>RetirementReadiness</h1><div className="hero-actions">
       <button className="secondary-action" type="button" onClick={onBack}><Home size={18} /> {seed ? "Back to results" : "Home"}</button>
       {themeControl}
     </div></section>
     <div className="shortfall-layout">
-      <form className="shortfall-form" onSubmit={calculate} onChange={() => { setEstimate(null); setError(""); }}>
+      <header className="shortfall-workspace-header">
         <div className="shortfall-title"><h2 id={title} tabIndex={-1}>Retirement Shortfall Planner</h2>
           <HelpTip label="About the Retirement Shortfall Planner">Find a monthly contribution, retirement age, or spending budget. This does not change your checkup.</HelpTip>
         </div>
-        {!estimate && <div className="shortfall-art shortfall-art--paths" aria-hidden="true" />}
+          <div className="comparison-choices shortfall-question-choices" role="group" aria-label="What would you like to find out?">
+            {([{ key: "contribution", Icon: Coins }, { key: "age", Icon: CalendarDays }, { key: "spending", Icon: Wallet }] as const).map(({ key, Icon }) =>
+              <button key={key} type="button" aria-pressed={question === key} onClick={() => {
+                if (key === question) return;
+                setQuestion(key);
+                setEstimate(null);
+                setError("");
+              }}><Icon size={19} aria-hidden="true" />{retirementQuestions[key]}</button>
+            )}
+          </div>
+      </header>
+      <form className="shortfall-form" onSubmit={calculate} onChange={() => { setEstimate(null); setError(""); }}>
         <fieldset><legend>1. Your goal</legend><div className="shortfall-fields">
-          <label className="retirement-question">What would you like to find out?<select aria-label="What would you like to find out?" value={question} onChange={event => setQuestion(event.target.value as RetirementQuestion)}>
-            {Object.entries(retirementQuestions).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select></label>
           <label>Current age<input type="number" min="18" max="100" step="1" required value={age || ""} onChange={e => setAge(Number(e.target.value))} /></label>
           {question !== "age" && <label>Retirement age<input type="number" min="19" max="105" step="1" required value={retirementAge || ""} onChange={e => setRetirementAge(Number(e.target.value))} /></label>}
           {question !== "spending" && <label>Monthly spending in today's SGD<input type="number" min="1" max="100000" step="any" required value={spending || ""} onChange={e => setSpending(Number(e.target.value))} /></label>}
@@ -88,13 +96,17 @@ export function ShortfallPlanner({ seed, missing, onBack, themeControl }: {
         {error && <p role="alert">{error}</p>}
         <button className="primary-action" type="submit">{question === "age" ? "Find retirement age" : question === "spending" ? "Calculate retirement spending" : "Calculate monthly contribution"} <ArrowRight size={18} /></button>
       </form>
-      {estimate && <section className="contribution-simulator shortfall-result">
+      {estimate ? <section className="contribution-simulator shortfall-result">
         <header>
-          <h2 ref={resultHeading} tabIndex={-1}>3. {question === "contribution" ? "Compare monthly contributions" : "Your estimate"}</h2>
+          <h2 ref={resultHeading} tabIndex={-1}>Your estimate</h2>
           <p className="mix-payout">{includePayout ? "Includes your entered CPF LIFE payout." : "CPF LIFE not included."}</p>
         </header>
         <MixPreview inputs={estimate} question={question} monthly={Number(monthly)} />
-      </section>}
+      </section> : <aside className="shortfall-empty">
+        <div className="shortfall-art shortfall-art--paths" aria-hidden="true" />
+        <h2>Your estimate</h2>
+        <p>Enter your goal and balances, then calculate to see your projection.</p>
+      </aside>}
     </div>
   </main>;
 }
